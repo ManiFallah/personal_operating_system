@@ -1,0 +1,4 @@
+ALTER TABLE "User" ALTER COLUMN "role" SET DEFAULT 'editor';
+ALTER TABLE "User" ADD COLUMN "authVersion" INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE "AuditLog" ("id" TEXT NOT NULL PRIMARY KEY, "actorUserId" TEXT NOT NULL, "targetUserId" TEXT, "action" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "AuditLog_createdAt_idx" ON "AuditLog"("createdAt");

@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  name               String
+  passwordHash       String
+  preferences        Json
+  role               String   @default("editor")
+  status             String   @default("active")
+  mustChangePassword Boolean  @default(false)
+  lastLoginAt        DateTime?
+  createdByUserId    String?
+  authVersion        Int      @default(0)
+  createdAt          DateTime @default(now())
+  tasks              Task[]
+  goals              Goal[]
+  areas              Area[]
+  @@index([role, status])
+}
+model Area {
+  id        String   @id @default(cuid())
+  nameFa    String
+  nameEn    String
+  color     String
+  archived  Boolean  @default(false)
+  ownerId   String?
+  owner     User?    @relation(fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+  tasks     Task[]
+  goals     Goal[]
+  @@index([ownerId, archived])
+}
+model Goal {
+  id             String    @id @default(cuid())
+  titleFa        String
+  titleEn        String
+  description    String    @default("")
+  status         String    @default("active")
+  horizon        String
+  targetDate     DateTime?
+  progressMode   String    @default("derived")
+  manualProgress Int?
+  nextActionId   String?
+  parentId       String?
+  parent         Goal?     @relation("GoalTree", fields: [parentId], references: [id])
+  children       Goal[]    @relation("GoalTree")
+  ownerId        String?
+  owner          User?     @relation(fields: [ownerId], references: [id])
+  areaId         String?
+  area           Area?     @relation(fields: [areaId], references: [id])
+  tasks          Task[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  @@index([ownerId, status])
+}
+model Task {
+  id               String    @id @default(cuid())
+  titleFa          String
+  titleEn          String
+  description      String    @default("")
+  reason           String    @default("")
+  status           String    @default("inbox")
+  priority         String    @default("medium")
+  deadline         DateTime?
+  scheduledStartAt DateTime?
+  scheduledEndAt   DateTime?
+  estimatedMinutes Int?
+  completedAt      DateTime?
+  ownerId          String?
+  owner            User?     @relation(fields: [ownerId], references: [id])
+  areaId           String?
+  area             Area?     @relation(fields: [areaId], references: [id])
+  goalId           String?
+  goal             Goal?     @relation(fields: [goalId], references: [id])
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime @updatedAt
+  @@index([ownerId, status])
+  @@index([ownerId, scheduledStartAt])
+}
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json
+  expire DateTime @db.Timestamp(6)
+  @@index([expire])
+  @@map("session")
+}
+model AuditLog {
+  id String @id @default(cuid())
+  actorUserId String
+  targetUserId String?
+  action String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}

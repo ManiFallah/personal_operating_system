@@ -1,0 +1,29 @@
+{
+  "name": "personal-os",
+  "private": true,
+  "description": "A bilingual personal workspace for tasks, goals, and intentional planning.",
+  "engines": {
+    "node": ">=22 <25",
+    "pnpm": "10.12.1"
+  },
+  "packageManager": "pnpm@10.12.1",
+  "pnpm": {
+    "overrides": {
+      "postcss@<8.5.18": "8.5.32",
+      "deepmerge-ts@<8.0.0": "8.0.2"
+    }
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @personal-os/web --filter @personal-os/api dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm typecheck",
+    "typecheck": "pnpm --filter @personal-os/shared build && pnpm -r typecheck",
+    "db:generate": "pnpm --filter @personal-os/api prisma:generate",
+    "db:migrate": "pnpm --filter @personal-os/api prisma:migrate",
+    "predev": "pnpm --filter @personal-os/shared build",
+    "test": "pnpm --filter @personal-os/shared build && pnpm -r test",
+    "owner:setup": "pnpm --filter @personal-os/shared build && pnpm --filter @personal-os/api owner:setup",
+    "db:seed": "pnpm --filter @personal-os/shared build && pnpm --filter @personal-os/api db:seed",
+    "env:setup": "node scripts/setup.mjs"
+  }
+}
