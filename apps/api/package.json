@@ -16,7 +16,7 @@
     "db:deploy": "tsx src/scripts/prisma.ts migrate deploy"
   },
   "dependencies": {
-    "@inquirer/prompts": "^7.2.1",
+    "@inquirer/prompts": "^8.8.1",
     "@personal-os/shared": "workspace:*",
     "@prisma/client": "^6.1.0",
     "connect-pg-simple": "^10.0.0",
